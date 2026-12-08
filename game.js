@@ -13,7 +13,7 @@ const LANGUAGES = {
 const t = (k) => (LANGUAGES[state.lang] || LANGUAGES.en)[k] || LANGUAGES.en[k] || k;
 
 // --- 2. SAVE STATE ---
-const SAVE_KEY = 'chai_ready_save_v5';
+const SAVE_KEY = 'chai_ready_save_v6';
 const defaultState = {
   lang: 'en', cash: 60, gems: 0, tokens: 0, level: 1, xp: 0, xpMax: 15,
   stats: { speedLv: 1, stackLv: 1, profitLv: 1, workerSpeedLv: 1, workerCapLv: 1 },
@@ -62,7 +62,7 @@ function playTone(freq, type = 'sine', dur = 0.1, vol = 0.12) {
   } catch {}
 }
 
-// --- 4. SCENE & PIZZA READY CAMERA ---
+// --- 4. SCENE & CAMERA ---
 const canvas = document.getElementById('game-canvas');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -90,7 +90,7 @@ dirLight.shadow.camera.left = -d; dirLight.shadow.camera.right = d;
 dirLight.shadow.camera.top = d; dirLight.shadow.camera.bottom = -d;
 scene.add(dirLight);
 
-// --- 5. EXPANDED 14x14 TWO-ZONE TAPRI, BILLBOARD & DRIVE-THRU LANE ---
+// --- 5. TWO-ZONE TAPRI FLOOR, GLASS WINDOWS & TRAFFIC ---
 function createKitchenTex() {
   const c = document.createElement('canvas'); c.width = 256; c.height = 256;
   const ctx = c.getContext('2d');
@@ -113,7 +113,6 @@ kitchenFloor.position.set(0, -0.1, -3.75); kitchenFloor.receiveShadow = true; sc
 const diningFloor = new THREE.Mesh(new THREE.BoxGeometry(14, 0.2, 7.5), new THREE.MeshStandardMaterial({ color: 0xF3D4B6, roughness: 0.65 }));
 diningFloor.position.set(0, -0.1, 3.25); diningFloor.receiveShadow = true; scene.add(diningFloor);
 
-// Front Main Road + Right Drive-Thru Lane
 const road = new THREE.Mesh(new THREE.BoxGeometry(60, 0.08, 4.4), new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.85 }));
 road.position.set(0, -0.04, 11.2); road.receiveShadow = true; scene.add(road);
 
@@ -138,7 +137,6 @@ function addCar(bodyCol, topCol, x, z, spd) {
 addCar(0xFACC15, 0x16A34A, -14, 10.3, 4.2);
 addCar(0xF472B6, 0xFFF1F2, 8, 12.1, -3.8);
 
-// Blue-Framed Glass Walls & Promo Billboard
 const wallWhite = new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.4 });
 const frameBlue = new THREE.MeshStandardMaterial({ color: 0x2563EB, roughness: 0.35 });
 const glassMat = new THREE.MeshStandardMaterial({ color: 0xBAE6FD, roughness: 0.15, transparent: true, opacity: 0.55 });
@@ -159,7 +157,6 @@ const backWall = buildWindowWall(14.3, true); backWall.position.set(0, 0, -7);
 const leftWall = buildWindowWall(14.3, false); leftWall.position.set(-7, 0, 0);
 scene.add(backWall, leftWall);
 
-// Roof Promo Billboard (Like Pizza Ready's "BURGER PLEASE" sign!)
 function createBillboardTex() {
   const c = document.createElement('canvas'); c.width = 512; c.height = 256;
   const ctx = c.getContext('2d');
@@ -175,7 +172,6 @@ const billboard = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.9, 0.25), new THRE
 billboard.position.set(-1.5, 3.6, -7);
 scene.add(billboard);
 
-// Front Wall + Gate
 const fL = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.1, 0.35), wallWhite); fL.position.set(-4.4, 0.55, 7);
 const fR = new THREE.Mesh(new THREE.BoxGeometry(5.2, 1.1, 0.35), wallWhite); fR.position.set(4.4, 0.55, 7);
 scene.add(fL, fR);
@@ -184,7 +180,7 @@ const gateBarrier = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.34, 0.24), new T
 gateBarrier.position.set(0, 0.78, 7);
 if (!state.unlocked.gate) scene.add(gateBarrier);
 
-// --- 6. MODELS & VIBRANT COLOR TINTING ---
+// --- 6. MODELS & SAFE MOUNTING (No transform overwrite bug!) ---
 const loader = new GLTFLoader();
 const modelTemplates = {};
 
@@ -200,7 +196,6 @@ function createFallbacks() {
   cup.position.y = 0.13;
   const gCup = new THREE.Group(); gCup.add(cup); modelTemplates.kulhad_chai = gCup;
 
-  // Samosa plate model
   const sPlate = new THREE.Group();
   const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.05, 16), new THREE.MeshStandardMaterial({ color: 0xFFFFFF }));
   plate.position.y = 0.03;
@@ -209,17 +204,17 @@ function createFallbacks() {
   sPlate.add(plate, sam); modelTemplates.samosa = sPlate;
 
   const tbl = new THREE.Group();
-  const top = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.14, 1.15), new THREE.MeshStandardMaterial({ color: 0xEF4444 }));
+  const top = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.14, 1.15), new THREE.MeshStandardMaterial({ color: 0xF43F5E }));
   top.position.y = 0.72;
   const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.7, 12), new THREE.MeshStandardMaterial({ color: 0x1E3A8A }));
   leg.position.y = 0.35;
   tbl.add(top, leg); modelTemplates.table = tbl;
 
   const chr = new THREE.Group();
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.1, 0.45), new THREE.MeshStandardMaterial({ color: 0x2563EB }));
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.1, 0.42), new THREE.MeshStandardMaterial({ color: 0x2563EB }));
   seat.position.y = 0.35;
-  const back = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.4, 0.1), new THREE.MeshStandardMaterial({ color: 0x2563EB }));
-  back.position.set(0, 0.55, -0.18);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.38, 0.1), new THREE.MeshStandardMaterial({ color: 0x2563EB }));
+  back.position.set(0, 0.54, -0.17);
   chr.add(seat, back); modelTemplates.chair = chr;
 
   const bin = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.85, 0.65), new THREE.MeshStandardMaterial({ color: 0x0D9488 }));
@@ -255,7 +250,13 @@ function loadGLB(name, url, targetH, tintHex = null) {
   });
 }
 
-// --- 7. FLOATING SPRITE BUBBLES & FLYING CASH BILLS ---
+// Safely swaps child inside a dedicated holder group without touching holder's position/rotation!
+function setHolderModel(holder, template) {
+  while (holder.children.length > 0) holder.remove(holder.children[0]);
+  holder.add(template.clone());
+}
+
+// --- 7. FLOATING SPRITES & FLYING BILLS ---
 function createBadgeSprite(text, bg = '#FFFFFF', fg = '#1E293B', border = '#3B82F6', scaleW = 1.35) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 110;
   const ctx = c.getContext('2d');
@@ -317,7 +318,41 @@ scene.add(player);
 const playerRing = new THREE.Mesh(new THREE.RingGeometry(0.44, 0.56, 32), new THREE.MeshBasicMaterial({ color: 0x22C55E, side: THREE.DoubleSide }));
 playerRing.rotation.x = -Math.PI / 2; playerRing.position.y = 0.02; player.add(playerRing);
 
-// --- 9. FLOOR PADS & 14-ZONE CONTINUOUS EXPANSION ---
+// --- 9. SOLID COLLISION ENGINE (Player slides smoothly around counters/tables!) ---
+function resolveObstacles(pos, radius = 0.35) {
+  const boxes = [
+    { x: -4.4, z: 7.0, hx: 2.6, hz: 0.25 }, // Front left wall
+    { x: 4.4, z: 7.0, hx: 2.6, hz: 0.25 }   // Front right wall
+  ];
+  if (!state.unlocked.gate) boxes.push({ x: 0, z: 7.0, hx: 1.9, hz: 0.25 });
+  if (state.unlocked.chai1) boxes.push({ x: -4.4, z: -4.6, hx: 0.82, hz: 0.68 });
+  if (state.unlocked.chai2) boxes.push({ x: -1.8, z: -4.6, hx: 0.82, hz: 0.68 });
+  if (state.unlocked.samosa1) boxes.push({ x: 0.9, z: -4.6, hx: 0.82, hz: 0.68 });
+  if (state.unlocked.counter) boxes.push({ x: -0.4, z: -1.0, hx: 1.2, hz: 0.62 });
+  if (state.unlocked.trash) boxes.push({ x: -5.5, z: 1.5, hx: 0.45, hz: 0.45 });
+  if (state.unlocked.upgOffice) boxes.push({ x: 4.5, z: -4.6, hx: 0.95, hz: 0.6 });
+  if (state.unlocked.hrOffice) boxes.push({ x: -5.3, z: 4.4, hx: 0.6, hz: 0.95 });
+  if (state.unlocked.driveThru) boxes.push({ x: 6.1, z: -0.5, hx: 0.6, hz: 1.1 });
+
+  tables.forEach((tb) => {
+    if (state.unlocked[tb.key]) boxes.push({ x: tb.x, z: tb.z, hx: 0.72, hz: 0.65 });
+  });
+
+  for (const b of boxes) {
+    const dx = pos.x - b.x;
+    const dz = pos.z - b.z;
+    const ox = b.hx + radius - Math.abs(dx);
+    const oz = b.hz + radius - Math.abs(dz);
+    if (ox > 0 && oz > 0) {
+      if (ox < oz) pos.x += dx >= 0 ? ox : -ox;
+      else pos.z += dz >= 0 ? oz : -oz;
+    }
+  }
+  pos.x = THREE.MathUtils.clamp(pos.x, -6.2, 6.2);
+  pos.z = THREE.MathUtils.clamp(pos.z, -6.0, 6.2);
+}
+
+// --- 10. FLOOR PADS & 14-ZONE EXPANSION ---
 function createPadTex(title, price, border = '#22C55E', pill = '#16A34A') {
   const c = document.createElement('canvas'); c.width = 256; c.height = 256;
   const ctx = c.getContext('2d');
@@ -362,13 +397,10 @@ let currentPad = null;
 const stationObjects = {}, popAnimations = [], carriedItems = [];
 const chai1Items = [], chai2Items = [], samosaItems = [];
 let tChai1 = 0, tChai2 = 0, tSam = 0, counterCashStack = [], customerQueue = [];
-let loudGuest = null, loudCooldown = 16, floorBooster = null, boostCd = 14, speedBoostTimer = 0;
+let loudGuest = null, loudCooldown = 18, floorBooster = null, boostCd = 14, speedBoostTimer = 0;
 let upgOfficeCd = 0, hrOfficeCd = 0, billFlyCd = 0;
-
-// Drive-Thru Auto-Rickshaw
 let driveAuto = null, driveAutoState = 'none', driveAutoCd = 3;
 
-// 4 Dining Tables
 const tables = [
   { id: 1, key: 'table1', x: 2.3, z: 1.6, dirty: false, trashMesh: null, cashStack: [], customer: null },
   { id: 2, key: 'table2', x: 4.9, z: 1.6, dirty: false, trashMesh: null, cashStack: [], customer: null },
@@ -376,9 +408,7 @@ const tables = [
   { id: 4, key: 'table4', x: 4.9, z: 4.4, dirty: false, trashMesh: null, cashStack: [], customer: null }
 ];
 
-// Up to 3 Hired Staff Workers
 const workerBots = [];
-
 const popIn = (obj) => { obj.visible = true; obj.scale.set(0.05, 0.05, 0.05); popAnimations.push({ obj, t: 0 }); };
 
 function spawnNextPad() {
@@ -399,18 +429,37 @@ function makeBill() {
   const b = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.1, 0.25), new THREE.MeshStandardMaterial({ color: 0x4CD964 }));
   b.castShadow = true; return b;
 }
+
 function makeTableSet(x, z) {
-  const g = new THREE.Group(); g.position.set(x, 0, z);
-  const c1 = modelTemplates.chair.clone(); c1.position.set(-0.95, 0, 0); c1.lookAt(x, 0, z);
-  const c2 = modelTemplates.chair.clone(); c2.position.set(0.95, 0, 0); c2.lookAt(x, 0, z);
-  g.add(modelTemplates.table.clone(), c1, c2); scene.add(g); return g;
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+
+  const tableHolder = new THREE.Group();
+  setHolderModel(tableHolder, modelTemplates.table);
+
+  // Left chair sits at -0.78 facing +X (toward table)
+  const chair1Holder = new THREE.Group();
+  chair1Holder.position.set(-0.78, 0, 0);
+  chair1Holder.rotation.y = Math.PI / 2;
+  setHolderModel(chair1Holder, modelTemplates.chair);
+
+  // Right chair sits at +0.78 facing -X (toward table)
+  const chair2Holder = new THREE.Group();
+  chair2Holder.position.set(0.78, 0, 0);
+  chair2Holder.rotation.y = -Math.PI / 2;
+  setHolderModel(chair2Holder, modelTemplates.chair);
+
+  g.add(tableHolder, chair1Holder, chair2Holder);
+  g.userData = { tableHolder, chair1Holder, chair2Holder };
+  scene.add(g);
+  return g;
 }
 
 function syncWorkers() {
   const list = [
-    { key: 'raju', shirt: 0x10B981, cap: 0xFACC15, x: -4.8, z: 4.4 },
-    { key: 'chotu', shirt: 0xF97316, cap: 0xFFFFFF, x: -3.8, z: 5.2 },
-    { key: 'priya', shirt: 0xEC4899, cap: 0xFDE047, x: -2.8, z: 4.4 }
+    { key: 'raju', shirt: 0x10B981, cap: 0xFACC15, x: -4.6, z: 4.4 },
+    { key: 'chotu', shirt: 0xF97316, cap: 0xFFFFFF, x: -3.6, z: 5.2 },
+    { key: 'priya', shirt: 0xEC4899, cap: 0xFDE047, x: -2.6, z: 4.4 }
   ];
   list.forEach((w) => {
     if (state.hired[w.key] && !workerBots.find((b) => b.key === w.key)) {
@@ -423,19 +472,27 @@ function syncWorkers() {
 }
 
 function makeMachineStation(x, z, modelObj, ringCol) {
-  const grp = new THREE.Group(); grp.position.set(x, 0, z);
+  const grp = new THREE.Group();
+  grp.position.set(x, 0, z);
+
   const base = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.72, 1.3), new THREE.MeshStandardMaterial({ color: 0xF97316 }));
   base.position.y = 0.36; base.castShadow = true;
-  const mod = modelObj.clone(); mod.position.set(-0.18, 0.72, 0);
+
+  // Dedicated holder positioned ON TOP of the 0.72 counter
+  const modelHolder = new THREE.Group();
+  modelHolder.position.set(-0.2, 0.72, 0);
+  setHolderModel(modelHolder, modelObj);
+
   const maxTag = createBadgeSprite('MAX', '#EF4444', '#FFFFFF', '#FFFFFF', 1.1);
-  maxTag.position.set(0.3, 1.85, 0); maxTag.visible = false;
-  grp.add(base, mod, maxTag); scene.add(grp);
+  maxTag.position.set(0.3, 2.0, 0); maxTag.visible = false;
+
+  grp.add(base, modelHolder, maxTag);
+  scene.add(grp);
   const ring = makeRing(x, z + 1.6, ringCol);
-  return { grp, ring, maxTag };
+  return { grp, modelHolder, ring, maxTag };
 }
 
 function buildStations() {
-  // Kitchen Machines
   const c1 = makeMachineStation(-4.4, -4.6, modelTemplates.chai_machine, 0xFACC15);
   c1.grp.visible = state.unlocked.chai1; c1.ring.visible = state.unlocked.chai1;
   stationObjects.chai1 = c1;
@@ -448,7 +505,6 @@ function buildStations() {
   s1.grp.visible = state.unlocked.samosa1; s1.ring.visible = state.unlocked.samosa1;
   stationObjects.samosa1 = s1;
 
-  // Main Service Counter
   const cg = new THREE.Group(); cg.position.set(-0.4, 0, -1.0);
   const cb = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.84, 1.15), new THREE.MeshStandardMaterial({ color: 0xFB923C })); cb.position.y = 0.42; cb.castShadow = true;
   const ct = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.12, 1.25), new THREE.MeshStandardMaterial({ color: 0xFFFBEB })); ct.position.y = 0.88;
@@ -456,19 +512,19 @@ function buildStations() {
   stationObjects.counterGroup = cg;
   stationObjects.serveRing = makeRing(-0.4, -2.3, 0x22C55E); stationObjects.serveRing.visible = state.unlocked.counter;
 
-  // 4 Tables
   tables.forEach((tb) => {
     tb.group = makeTableSet(tb.x, tb.z);
     tb.group.visible = state.unlocked[tb.key];
   });
 
-  // Trash Bin
-  const tg = new THREE.Group(); tg.position.set(-5.5, 0, 1.5); tg.add(modelTemplates.trash_bin.clone());
+  const tg = new THREE.Group(); tg.position.set(-5.5, 0, 1.5);
+  const trashHolder = new THREE.Group();
+  setHolderModel(trashHolder, modelTemplates.trash_bin);
+  tg.add(trashHolder);
   tg.visible = state.unlocked.trash; scene.add(tg);
-  stationObjects.trashGroup = tg;
+  stationObjects.trashGroup = tg; stationObjects.trashHolder = trashHolder;
   stationObjects.trashRing = makeRing(-4.1, 1.5, 0xEF4444); stationObjects.trashRing.visible = state.unlocked.trash;
 
-  // Physical Upgrade Office (Back-Right)
   const upgDesk = new THREE.Group(); upgDesk.position.set(4.5, 0, -4.6);
   const ud = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.85, 1.1), new THREE.MeshStandardMaterial({ color: 0xF59E0B })); ud.position.y = 0.425;
   const upgPad = new THREE.Mesh(new THREE.PlaneGeometry(1.65, 1.65), new THREE.MeshBasicMaterial({ map: createPadTex('UPGRADE', 'OPEN', '#F59E0B', '#D97706'), transparent: true }));
@@ -477,7 +533,6 @@ function buildStations() {
   scene.add(upgDesk, upgPad);
   stationObjects.upgDesk = upgDesk; stationObjects.upgPad = upgPad;
 
-  // Physical HR Office (Front-Left)
   const hrDesk = new THREE.Group(); hrDesk.position.set(-5.3, 0, 4.4);
   const hd = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.85, 1.8), new THREE.MeshStandardMaterial({ color: 0x2563EB })); hd.position.y = 0.425;
   const hrPad = new THREE.Mesh(new THREE.PlaneGeometry(1.65, 1.65), new THREE.MeshBasicMaterial({ map: createPadTex('HR OFFICE', 'OPEN', '#3B82F6', '#2563EB'), transparent: true }));
@@ -486,7 +541,6 @@ function buildStations() {
   scene.add(hrDesk, hrPad);
   stationObjects.hrDesk = hrDesk; stationObjects.hrPad = hrPad;
 
-  // Auto-Rickshaw Drive-Thru Counter (Right Wall)
   const dtGroup = new THREE.Group(); dtGroup.position.set(6.1, 0, -0.5);
   const dtCounter = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.88, 2.1), new THREE.MeshStandardMaterial({ color: 0x10B981 })); dtCounter.position.y = 0.44;
   const dtAwning = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.25, 2.4), new THREE.MeshStandardMaterial({ color: 0xFACC15 })); dtAwning.position.set(0.5, 2.1, 0);
@@ -518,7 +572,7 @@ function unlockStep(id) {
   saveState(); spawnNextPad();
 }
 
-// --- 10. VISUAL PIZZA READY MODALS ---
+// --- 11. MODALS ---
 const modalBackdrop = document.getElementById('modal-backdrop');
 const modalTitle = document.getElementById('modal-title');
 const modalBody = document.getElementById('modal-body');
@@ -655,7 +709,11 @@ function updateHUD() {
 
   const dirtyTbl = tables.find((tb) => tb.dirty);
   const guide = document.getElementById('guide-toast');
-  if (currentPad) {
+  if (carryingTrash) {
+    currentTargetPos = new THREE.Vector3(-4.1, 0, 1.5);
+    pointerArrow.visible = true; pointerArrow.position.set(-4.1, 1.85, 1.5);
+    guide.textContent = t('gDump');
+  } else if (currentPad) {
     currentTargetPos = new THREE.Vector3(currentPad.x, 0, currentPad.z);
     pointerArrow.visible = true; pointerArrow.position.set(currentPad.x, 1.85, currentPad.z);
     guide.textContent = `${t('gUnlock')}: ${currentPad.title}`;
@@ -664,14 +722,23 @@ function updateHUD() {
     pointerArrow.visible = true; pointerArrow.position.set(loudGuest.mesh.position.x, 2.3, loudGuest.mesh.position.z);
     guide.textContent = t('gLoud');
   } else if (dirtyTbl) {
-    if (carryingTrash) { currentTargetPos = new THREE.Vector3(-4.1, 0, 1.5); pointerArrow.visible = true; pointerArrow.position.set(-4.1, 1.85, 1.5); guide.textContent = t('gDump'); }
-    else { currentTargetPos = new THREE.Vector3(dirtyTbl.x, 0, dirtyTbl.z); pointerArrow.visible = true; pointerArrow.position.set(dirtyTbl.x, 1.85, dirtyTbl.z); guide.textContent = t('gClean'); }
+    currentTargetPos = new THREE.Vector3(dirtyTbl.x, 0, dirtyTbl.z);
+    pointerArrow.visible = true; pointerArrow.position.set(dirtyTbl.x, 1.85, dirtyTbl.z);
+    guide.textContent = t('gClean');
   } else if (driveAutoState === 'waiting' && carriedItems.length > 0) {
-    currentTargetPos = new THREE.Vector3(4.3, 0, -0.5); pointerArrow.visible = true; pointerArrow.position.set(4.3, 1.85, -0.5); guide.textContent = t('gDrive');
+    currentTargetPos = new THREE.Vector3(4.3, 0, -0.5);
+    pointerArrow.visible = true; pointerArrow.position.set(4.3, 1.85, -0.5);
+    guide.textContent = t('gDrive');
   } else if ((customerQueue.length > 0 || driveAutoState === 'waiting') && carriedItems.length === 0) {
-    currentTargetPos = new THREE.Vector3(-4.4, 0, -3.0); pointerArrow.visible = true; pointerArrow.position.set(-4.4, 2.1, -3.0); guide.textContent = t('gPick');
+    const needSam = customerQueue.length > 0 && customerQueue[0].wantSam && samosaItems.length > 0;
+    const tx = needSam ? 0.9 : -4.4;
+    currentTargetPos = new THREE.Vector3(tx, 0, -3.0);
+    pointerArrow.visible = true; pointerArrow.position.set(tx, 2.1, -3.0);
+    guide.textContent = t('gPick');
   } else if (customerQueue.length > 0 && carriedItems.length > 0) {
-    currentTargetPos = new THREE.Vector3(-0.4, 0, -2.3); pointerArrow.visible = true; pointerArrow.position.set(-0.4, 1.85, -2.3); guide.textContent = t('gServe');
+    currentTargetPos = new THREE.Vector3(-0.4, 0, -2.3);
+    pointerArrow.visible = true; pointerArrow.position.set(-0.4, 1.85, -2.3);
+    guide.textContent = t('gServe');
   } else {
     currentTargetPos = null; pointerArrow.visible = false; guide.textContent = t('gIdle');
   }
@@ -683,7 +750,7 @@ function addXP(amt) {
   saveState(); updateHUD();
 }
 
-// --- 11. JOYSTICK ---
+// --- 12. JOYSTICK ---
 const joyZone = document.getElementById('joystick-zone'), joyBase = document.getElementById('joy-base'), joyKnob = document.getElementById('joy-knob');
 let joyActive = false, joyStart = { x: 0, y: 0 }, moveInput = { x: 0, z: 0 };
 
@@ -705,16 +772,22 @@ window.addEventListener('pointermove', (e) => {
 });
 window.addEventListener('pointerup', () => { joyActive = false; joyBase.style.display = 'none'; moveInput.x = 0; moveInput.z = 0; });
 
-// --- 12. GAMEPLAY, QUEUE BUBBLES, DRIVE-THRU & SMART STAFF ---
+// --- 13. GAMEPLAY LOOP (Trash can be picked up & thrown even while holding Chai!) ---
 let carryingTrash = false, carriedTrashMesh = null, spawnCd = 0;
 const getFreeTable = () => tables.find((tb) => state.unlocked[tb.key] && !tb.dirty && !tb.customer);
+
+function restackCarriedItems() {
+  carriedItems.forEach((it, idx) => {
+    it.mesh.position.set(0, 0.85 + idx * 0.25, 0.36);
+  });
+}
 
 function createAutoRickshaw() {
   const auto = new THREE.Group();
   const body = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.75, 2.1), new THREE.MeshStandardMaterial({ color: 0xFACC15 })); body.position.y = 0.5; body.castShadow = true;
   const hood = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.65, 1.5), new THREE.MeshStandardMaterial({ color: 0x16A34A })); hood.position.set(0, 1.15, -0.2);
   const bubble = createBadgeSprite('📦 1', '#FFFFFF', '#059669', '#10B981', 1.3); bubble.position.set(0, 2.2, 0);
-  auto.add(body, hood, bubble); auto.userData.bubble = bubble;
+  auto.add(body, hood, bubble);
   return auto;
 }
 
@@ -723,25 +796,16 @@ function updateDriveThru(dt) {
   if (!driveAuto) {
     driveAutoCd -= dt;
     if (driveAutoCd <= 0) {
-      driveAuto = createAutoRickshaw();
-      driveAuto.position.set(9.1, 0, -14);
-      scene.add(driveAuto);
-      driveAutoState = 'arriving';
+      driveAuto = createAutoRickshaw(); driveAuto.position.set(9.1, 0, -14); scene.add(driveAuto); driveAutoState = 'arriving';
     }
     return;
   }
   if (driveAutoState === 'arriving') {
     driveAuto.position.z += 5.5 * dt;
-    if (driveAuto.position.z >= -0.5) {
-      driveAuto.position.z = -0.5;
-      driveAutoState = 'waiting';
-      updateHUD();
-    }
+    if (driveAuto.position.z >= -0.5) { driveAuto.position.z = -0.5; driveAutoState = 'waiting'; updateHUD(); }
   } else if (driveAutoState === 'leaving') {
     driveAuto.position.z += 6.5 * dt;
-    if (driveAuto.position.z > 15) {
-      scene.remove(driveAuto); driveAuto = null; driveAutoState = 'none'; driveAutoCd = 4;
-    }
+    if (driveAuto.position.z > 15) { scene.remove(driveAuto); driveAuto = null; driveAutoState = 'none'; driveAutoCd = 4; }
   }
 }
 
@@ -761,12 +825,11 @@ function updateCustomers(dt) {
     }
   }
 
-  // Disruptive Phone Guest
   if (state.unlocked.counter && customerQueue.length >= 2 && !loudGuest) {
     loudCooldown -= dt;
     if (loudCooldown <= 0) {
-      loudCooldown = 26;
-      const g = createCharacter(0xEF4444, 0xEF4444, false); g.position.set(-1.8, 0, 2.2); g.rotation.y = Math.PI / 2;
+      loudCooldown = 28;
+      const g = createCharacter(0xEF4444, 0xEF4444, false); g.position.set(-2.1, 0, 3.0); g.rotation.y = Math.PI / 2;
       const ph = createBadgeSprite('📞!', '#EF4444', '#FFFFFF', '#FFFFFF', 1.15); ph.position.set(0, 2.0, 0); g.add(ph);
       scene.add(g); loudGuest = { mesh: g }; updateHUD();
     }
@@ -788,17 +851,17 @@ function updateCustomers(dt) {
   tables.forEach((tb) => {
     const tc = tb.customer; if (!tc) return;
     if (tc.state === 'toTable') {
-      const dir = new THREE.Vector3(tb.x - 0.92, 0, tb.z).sub(tc.mesh.position); dir.y = 0;
+      const dir = new THREE.Vector3(tb.x - 0.88, 0, tb.z).sub(tc.mesh.position); dir.y = 0;
       if (dir.length() > 0.1) {
         dir.normalize(); tc.mesh.position.addScaledVector(dir, 3.3 * dt); tc.mesh.rotation.y = Math.atan2(dir.x, dir.z);
-      } else { tc.state = 'drinking'; tc.timer = 2.6; tc.mesh.position.set(tb.x - 0.92, 0.16, tb.z); tc.mesh.rotation.y = Math.PI / 2; }
+      } else { tc.state = 'drinking'; tc.timer = 2.6; tc.mesh.position.set(tb.x - 0.88, 0.16, tb.z); tc.mesh.rotation.y = Math.PI / 2; }
     } else if (tc.state === 'drinking') {
       tc.timer -= dt;
       if (tc.timer <= 0) {
         if (tc.heldItem) { tc.mesh.remove(tc.heldItem); tc.heldItem.position.set(tb.x, 0.78, tb.z); scene.add(tc.heldItem); tb.trashMesh = tc.heldItem; }
         tb.dirty = true;
-        for (let i = 0; i < 3; i++) { const b = makeBill(); b.position.set(tb.x + 0.52, 0.8 + i * 0.11, tb.z); scene.add(b); tb.cashStack.push(b); }
-        tc.mesh.position.set(tb.x - 0.92, 0, tb.z); tc.state = 'leaving'; updateHUD();
+        for (let i = 0; i < 3; i++) { const b = makeBill(); b.position.set(tb.x + 0.45, 0.8 + i * 0.11, tb.z); scene.add(b); tb.cashStack.push(b); }
+        tc.mesh.position.set(tb.x - 0.88, 0, tb.z); tc.state = 'leaving'; updateHUD();
       }
     } else if (tc.state === 'leaving') {
       const dir = new THREE.Vector3(-0.4, 0, 9.0).sub(tc.mesh.position); dir.y = 0;
@@ -808,13 +871,11 @@ function updateCustomers(dt) {
   });
 }
 
-// Smart AI Workers: Serve Customers AND Clean Dirty Tables!
 function updateWorkers(dt) {
   const spd = 3.2 + state.stats.workerSpeedLv * 0.5;
   workerBots.forEach((w, idx) => {
     const bot = w.mesh;
-    let goal = null;
-    let action = 'idle';
+    let goal = null, action = 'idle';
 
     if (w.carryingTrash) {
       goal = new THREE.Vector3(-4.1, 0, 1.5); action = 'dump';
@@ -827,7 +888,7 @@ function updateWorkers(dt) {
     } else {
       const dirtyTbl = tables.find((tb) => tb.dirty && tb.trashMesh);
       if (dirtyTbl && state.unlocked.trash) {
-        goal = new THREE.Vector3(dirtyTbl.x, 0, dirtyTbl.z); action = 'clean'; w.targetTbl = dirtyTbl;
+        goal = new THREE.Vector3(dirtyTbl.x - 1.15, 0, dirtyTbl.z); action = 'clean'; w.targetTbl = dirtyTbl;
       } else if (chai1Items.length > 0 || chai2Items.length > 0) {
         const useC2 = chai2Items.length > chai1Items.length;
         goal = new THREE.Vector3(useC2 ? -1.8 : -4.4, 0, -3.0); action = useC2 ? 'pick2' : 'pick1';
@@ -856,7 +917,7 @@ function updateWorkers(dt) {
           state.quests.served++; addXP(2);
         }
       } else if (action === 'clean' && w.targetTbl && w.targetTbl.dirty && w.targetTbl.trashMesh) {
-        const tb = w.targetTbl; scene.remove(tb.trashMesh); tb.trashMesh.position.set(0, 0.86, 0.36);
+        const tb = w.targetTbl; scene.remove(tb.trashMesh); tb.trashMesh.position.set(-0.36, 0.86, 0.25);
         bot.add(tb.trashMesh); w.trashMesh = tb.trashMesh; tb.trashMesh = null; tb.dirty = false; w.carryingTrash = true;
       } else if (action === 'dump' && w.carryingTrash) {
         bot.remove(w.trashMesh); w.trashMesh = null; w.carryingTrash = false; state.quests.cleaned++; addXP(2);
@@ -869,7 +930,7 @@ function updateInteractions(dt) {
   const px = player.position.x, pz = player.position.z;
   const maxCarry = 3 + state.stats.stackLv, itemVal = 12 + (state.stats.profitLv - 1) * 6;
 
-  // 1. Floor Pad Payment (with flying cash bills!)
+  // 1. Floor Pad Payment
   if (currentPad && Math.hypot(px - currentPad.x, pz - currentPad.z) < 1.08) {
     if (currentPad.cost === 0) { playTone(460); unlockStep(currentPad.id); }
     else if (state.cash >= 1 && currentPad.paid < currentPad.cost) {
@@ -889,14 +950,13 @@ function updateInteractions(dt) {
     }
   }
 
-  // Physical Upgrade & HR Office Triggers
   if (state.unlocked.upgOffice && upgOfficeCd <= 0 && Math.hypot(px - 4.4, pz - -2.9) < 0.95) { upgOfficeCd = 4; openUpgradeModal(); }
   if (upgOfficeCd > 0) upgOfficeCd -= dt;
 
   if (state.unlocked.hrOffice && hrOfficeCd <= 0 && Math.hypot(px - -3.8, pz - 4.4) < 0.95) { hrOfficeCd = 4; openHRModal(); }
   if (hrOfficeCd > 0) hrOfficeCd -= dt;
 
-  // 2. Brew Chai 1, Chai 2 & Samosa
+  // 2. Brew Kitchen Items
   if (state.unlocked.chai1) {
     stationObjects.chai1.maxTag.visible = chai1Items.length >= 6;
     if (chai1Items.length < 6) {
@@ -919,30 +979,46 @@ function updateInteractions(dt) {
     }
   }
 
-  // 3. Player Pickup from Kitchen Rings
+  // 3. Pickup Fresh Items (Works even if player is already carrying trash in left hand!)
   const tryPick = (arr, rx, rz, kind) => {
-    if (!carryingTrash && carriedItems.length < maxCarry && arr.length > 0 && Math.hypot(px - rx, pz - rz) < 1.0) {
-      const it = arr.pop(); scene.remove(it); it.position.set(0, 0.85 + carriedItems.length * 0.26, 0.36);
-      player.add(it); carriedItems.push({ mesh: it, kind }); playTone(490); updateHUD();
+    if (carriedItems.length < maxCarry && arr.length > 0 && Math.hypot(px - rx, pz - rz) < 1.05) {
+      const it = arr.pop(); scene.remove(it);
+      player.add(it); carriedItems.push({ mesh: it, kind });
+      restackCarriedItems();
+      playTone(490); updateHUD();
     }
   };
   if (state.unlocked.chai1) tryPick(chai1Items, -4.4, -3.0, 'chai');
   if (state.unlocked.chai2) tryPick(chai2Items, -1.8, -3.0, 'chai');
   if (state.unlocked.samosa1) tryPick(samosaItems, 0.9, -3.0, 'samosa');
 
-  // 4. Serve Main Counter
+  // 4. Serve Main Counter (Matches Chai or Samosa order cleanly!)
   const ft = getFreeTable();
   if (state.unlocked.counter && ft && customerQueue.length > 0 && customerQueue[0].ready && carriedItems.length > 0 && Math.hypot(px - -0.4, pz - -2.3) < 1.1) {
-    const co = customerQueue.shift(), it = carriedItems.pop().mesh;
-    co.bubble.visible = false; player.remove(it); it.position.set(0, 0.85, 0.34); co.mesh.add(it);
-    ft.customer = { mesh: co.mesh, heldItem: it, state: 'toTable', timer: 0 };
+    const cust = customerQueue[0];
+    const desiredKind = cust.wantSam ? 'samosa' : 'chai';
+    let matchIdx = carriedItems.findIndex((x) => x.kind === desiredKind);
+    if (matchIdx === -1) matchIdx = carriedItems.length - 1;
+
+    customerQueue.shift();
+    const servedObj = carriedItems.splice(matchIdx, 1)[0];
+    restackCarriedItems();
+
+    cust.bubble.visible = false;
+    player.remove(servedObj.mesh);
+    servedObj.mesh.position.set(0, 0.85, 0.34);
+    cust.mesh.add(servedObj.mesh);
+    ft.customer = { mesh: cust.mesh, heldItem: servedObj.mesh, state: 'toTable', timer: 0 };
+
     for (let i = 0; i < 2; i++) { const b = makeBill(); b.position.set(0.55, 0.96 + counterCashStack.length * 0.11, -1.0); scene.add(b); counterCashStack.push(b); }
     state.quests.served++; addXP(3); playTone(620, 'triangle', 0.15); updateHUD();
   }
 
   // 4B. Serve Auto-Rickshaw Drive-Thru
   if (state.unlocked.driveThru && driveAutoState === 'waiting' && carriedItems.length > 0 && Math.hypot(px - 4.3, pz - -0.5) < 1.1) {
-    const it = carriedItems.pop().mesh; player.remove(it); scene.remove(it);
+    const it = carriedItems.pop().mesh;
+    restackCarriedItems();
+    player.remove(it); scene.remove(it);
     driveAutoState = 'leaving';
     const reward = itemVal * 3;
     state.cash += reward;
@@ -950,7 +1026,7 @@ function updateInteractions(dt) {
     addXP(5); playTone(780, 'triangle', 0.22); saveState(); updateHUD();
   }
 
-  // 5. Collect Counter & Table Cash (Flying Bills + Floating +₹)
+  // 5. Collect Counter & Table Cash + Pick Up Dirty Trash (EVEN WHILE HOLDING CHAI!)
   if (counterCashStack.length > 0 && Math.hypot(px - 0.55, pz - -2.0) < 1.45) {
     const gain = counterCashStack.length * itemVal;
     counterCashStack.forEach((b) => { spawnFlyingBill(b.position, player.position); scene.remove(b); });
@@ -960,22 +1036,34 @@ function updateInteractions(dt) {
   }
 
   tables.forEach((tb) => {
-    if (tb.cashStack.length > 0 && Math.hypot(px - tb.x, pz - tb.z) < 1.75) {
+    if (tb.cashStack.length > 0 && Math.hypot(px - tb.x, pz - tb.z) < 1.85) {
       const gain = tb.cashStack.length * itemVal;
       tb.cashStack.forEach((b) => { spawnFlyingBill(b.position, player.position); scene.remove(b); });
       tb.cashStack = []; state.cash += gain;
       spawnFloatingText(tb.x, 2.0, tb.z, `+₹${gain}`, '#16A34A');
       playTone(800); saveState(); updateHUD();
     }
-    if (tb.dirty && !carryingTrash && carriedItems.length === 0 && tb.trashMesh && Math.hypot(px - tb.x, pz - tb.z) < 1.75) {
-      scene.remove(tb.trashMesh); tb.trashMesh.position.set(0, 0.86, 0.36); player.add(tb.trashMesh);
-      carriedTrashMesh = tb.trashMesh; tb.trashMesh = null; tb.dirty = false; carryingTrash = true; playTone(370); updateHUD();
+    // No carriedItems.length === 0 restriction! Pick up trash in left hand anytime!
+    if (tb.dirty && !carryingTrash && tb.trashMesh && Math.hypot(px - tb.x, pz - tb.z) < 1.85) {
+      scene.remove(tb.trashMesh);
+      tb.trashMesh.position.set(-0.38, 0.88, 0.26);
+      player.add(tb.trashMesh);
+      carriedTrashMesh = tb.trashMesh;
+      tb.trashMesh = null;
+      tb.dirty = false;
+      carryingTrash = true;
+      playTone(370); updateHUD();
     }
   });
 
-  // 6. Dump Trash
-  if (carryingTrash && state.unlocked.trash && carriedTrashMesh && Math.hypot(px - -4.1, pz - 1.5) < 1.1) {
-    player.remove(carriedTrashMesh); carriedTrashMesh = null; carryingTrash = false; state.quests.cleaned++; addXP(2); playTone(520); updateHUD();
+  // 6. Dump Trash in Trash Bin (Only throws trash, keeps fresh Chai safe!)
+  if (carryingTrash && state.unlocked.trash && carriedTrashMesh && Math.hypot(px - -4.1, pz - 1.5) < 1.15) {
+    player.remove(carriedTrashMesh);
+    carriedTrashMesh = null;
+    carryingTrash = false;
+    state.quests.cleaned++;
+    spawnFloatingText(-4.8, 1.8, 1.5, 'CLEANED!', '#EF4444');
+    addXP(2); playTone(520); updateHUD();
   }
 
   // 7. Calm Loud Phone Guest
@@ -1004,7 +1092,7 @@ function updateInteractions(dt) {
   }
 }
 
-// --- 13. RENDER LOOP ---
+// --- 14. RENDER LOOP ---
 const clock = new THREE.Clock();
 function animate() {
   requestAnimationFrame(animate);
@@ -1035,8 +1123,9 @@ function animate() {
   const carry = carriedItems.length > 0 || carryingTrash;
 
   if (Math.abs(moveInput.x) > 0.01 || Math.abs(moveInput.z) > 0.01) {
-    player.position.x = THREE.MathUtils.clamp(player.position.x + moveInput.x * spd * dt, -6.1, 6.1);
-    player.position.z = THREE.MathUtils.clamp(player.position.z + moveInput.z * spd * dt, -6.0, 6.1);
+    player.position.x += moveInput.x * spd * dt;
+    player.position.z += moveInput.z * spd * dt;
+    resolveObstacles(player.position, 0.34);
     player.rotation.y = Math.atan2(moveInput.x, moveInput.z);
     player.userData.walkPhase += dt * 15;
     player.userData.leftLeg.rotation.x = Math.sin(player.userData.walkPhase) * 0.65;
@@ -1073,7 +1162,7 @@ function animate() {
 
 window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
 
-// --- 14. INSTANT BOOT ---
+// --- 15. INSTANT BOOT ---
 createFallbacks();
 buildStations();
 applyLanguageUI();
@@ -1082,7 +1171,7 @@ loaderDiv.style.opacity = '0';
 setTimeout(() => (loaderDiv.style.display = 'none'), 250);
 animate();
 
-// Load & tint user's .glb models so tables/chairs pop with Pizza Ready colors
+// Safe hot-swap of user's .glb models into dedicated holders
 Promise.all([
   loadGLB('chai_machine', './models/chai_machine.glb', 1.15),
   loadGLB('kulhad_chai', './models/kulhad_chai.glb', 0.34),
@@ -1090,14 +1179,14 @@ Promise.all([
   loadGLB('chair', './models/chair.glb', 0.68, 0x2563EB),
   loadGLB('trash_bin', './models/trash_bin.glb', 0.95)
 ]).then(() => {
-  if (stationObjects.chai1) stationObjects.chai1.grp.children[1].copy(modelTemplates.chai_machine.clone());
-  if (stationObjects.chai2) stationObjects.chai2.grp.children[1].copy(modelTemplates.chai_machine.clone());
-  if (stationObjects.trashGroup) stationObjects.trashGroup.children[0].copy(modelTemplates.trash_bin.clone());
+  if (stationObjects.chai1) setHolderModel(stationObjects.chai1.modelHolder, modelTemplates.chai_machine);
+  if (stationObjects.chai2) setHolderModel(stationObjects.chai2.modelHolder, modelTemplates.chai_machine);
+  if (stationObjects.trashHolder) setHolderModel(stationObjects.trashHolder, modelTemplates.trash_bin);
   tables.forEach((tb) => {
-    if (tb.group) {
-      tb.group.children[0].copy(modelTemplates.table.clone());
-      tb.group.children[1].copy(modelTemplates.chair.clone());
-      tb.group.children[2].copy(modelTemplates.chair.clone());
+    if (tb.group && tb.group.userData) {
+      setHolderModel(tb.group.userData.tableHolder, modelTemplates.table);
+      setHolderModel(tb.group.userData.chair1Holder, modelTemplates.chair);
+      setHolderModel(tb.group.userData.chair2Holder, modelTemplates.chair);
     }
   });
 });
