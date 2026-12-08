@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chai-Samosa Ready! 3D</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #87CEEB;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      touch-action: none;
+    }
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Top HUD Bar (Pizza Ready Style) */
+    #hud-top {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .level-box {
+      display: flex;
+      align-items: center;
+      background: rgba(20, 35, 60, 0.78);
+      border: 2.5px solid #ffffff;
+      border-radius: 22px;
+      padding: 3px 12px 3px 4px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    }
+    .star-badge {
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(180deg, #FFE44D 0%, #FFA800 100%);
+      border: 2px solid #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      color: #5A2D00;
+      margin-right: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    }
+    .xp-wrap {
+      width: 95px;
+      height: 16px;
+      background: #233142;
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      border: 1.5px solid #4A607A;
+    }
+    #xp-fill {
+      width: 10%;
+      height: 100%;
+      background: linear-gradient(90deg, #4CE838, #8BFF5E);
+      transition: width 0.25s ease;
+    }
+    #xp-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    .currency-group {
+      display: flex;
+      gap: 8px;
+    }
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(20, 35, 60, 0.82);
+      border: 2px solid #ffffff;
+      border-radius: 20px;
+      padding: 4px 11px;
+      color: #fff;
+      font-weight: 900;
+      font-size: 14px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.22);
+    }
+    .icon-cash {
+      width: 20px;
+      height: 14px;
+      background: #4CD964;
+      border: 1.5px solid #fff;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: #0B4F18;
+      font-weight: 900;
+    }
+    .icon-gem {
+      width: 16px;
+      height: 16px;
+      background: linear-gradient(135deg, #FF7AF6, #B829FF);
+      transform: rotate(45deg);
+      border: 1.5px solid #fff;
+      border-radius: 3px;
+    }
+
+    /* Mission Pill */
+    #mission-pill {
+      position: fixed;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.95);
+      border: 2.5px solid #FF8A00;
+      border-radius: 24px;
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+      z-index: 10;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    #mission-dot {
+      width: 10px;
+      height: 10px;
+      background: #FF3B6B;
+      border-radius: 50%;
+      animation: pulse 1s infinite;
+    }
+    #mission-text {
+      font-size: 13px;
+      font-weight: 800;
+      color: #2B2D42;
+    }
+
+    /* Left Quick Menu */
+    #left-buttons {
+      position: fixed;
+      top: 112px;
+      left: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 10;
+    }
+    .side-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      border: 2.5px solid #fff;
+      background: linear-gradient(180deg, #3B82F6 0%, #1D4ED8 100%);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+      cursor: pointer;
+    }
+    .side-btn span {
+      font-size: 18px;
+      line-height: 1.1;
+    }
+
+    /* Virtual Joystick */
+    #joystick-zone {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+    }
+    #joy-base {
+      position: fixed;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      border: 3px solid rgba(255, 255, 255, 0.7);
+      transform: translate(-50%, -50%);
+      display: none;
+      pointer-events: none;
+      z-index: 8;
+    }
+    #joy-knob {
+      position: absolute;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #dbeafe);
+      border: 2px solid #3B82F6;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    /* Loading Overlay */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, #FF9A3C 0%, #FF5E62 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      z-index: 50;
+      transition: opacity 0.4s ease;
+    }
+    #loader h1 {
+      font-size: 28px;
+      font-weight: 900;
+      text-shadow: 0 3px 0 #9A2A00;
+      margin-bottom: 8px;
+    }
+    #loader p {
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0.95;
+    }
+
+    /* Level Up Toast */
+    #levelup-banner {
+      position: fixed;
+      top: 36%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: linear-gradient(180deg, #FFE44D 0%, #FF9900 100%);
+      border: 4px solid #fff;
+      border-radius: 24px;
+      padding: 16px 28px;
+      text-align: center;
+      color: #5A2800;
+      font-weight: 900;
+      font-size: 22px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+      z-index: 30;
+      pointer-events: none;
+      transition: transform 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+    }
+    #levelup-banner.show {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.6; }
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="loader">
+    <h1>☕ CHAI-SAMOSA READY!</h1>
+    <p id="load-status">3D Tapri Load Ho Rahi Hai...</p>
+  </div>
+
+  <div id="hud-top">
+    <div class="level-box">
+      <div class="star-badge" id="level-num">1</div>
+      <div class="xp-wrap">
+        <div id="xp-fill"></div>
+        <div id="xp-text">0/15</div>
+      </div>
+    </div>
+    <div class="currency-group">
+      <div class="pill"><span class="icon-cash">₹</span><span id="cash-val">60</span></div>
+      <div class="pill"><span class="icon-gem"></span><span id="gem-val">0</span></div>
+    </div>
+  </div>
+
+  <div id="mission-pill">
+    <div id="mission-dot"></div>
+    <div id="mission-text">Dukaan Ka Gate Kholo (FREE)</div>
+  </div>
+
+  <div id="left-buttons">
+    <button class="side-btn" id="reset-btn" title="Reset Progress"><span>🔄</span>RESET</button>
+  </div>
+
+  <div id="levelup-banner">⭐ LEVEL UP! ⭐<br><span style="font-size:14px;">Nayi Tapri Power Unlocked!</span></div>
+
+  <div id="joystick-zone"></div>
+  <div id="joy-base"><div id="joy-knob"></div></div>
+  <canvas id="game-canvas"></canvas>
+
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
