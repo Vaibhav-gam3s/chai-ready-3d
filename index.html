@@ -11,18 +11,18 @@
 
     #top-header {
       position: fixed; top: 0; left: 0; right: 0; height: 54px;
-      background: linear-gradient(180deg, rgba(29,78,168,0.94), rgba(37,99,235,0.88));
-      border-bottom: 2px solid rgba(255,255,255,0.5);
+      background: linear-gradient(180deg, rgba(29,78,168,0.95), rgba(37,99,235,0.9));
+      border-bottom: 2px solid rgba(255,255,255,0.55);
       display: flex; justify-content: space-between; align-items: center; padding: 0 8px; z-index: 15; pointer-events: none;
     }
-    .level-box { display: flex; align-items: center; background: rgba(15,28,52,0.78); border: 2px solid #fff; border-radius: 20px; padding: 2px 9px 2px 2px; }
+    .level-box { display: flex; align-items: center; background: rgba(15,28,52,0.8); border: 2px solid #fff; border-radius: 20px; padding: 2px 9px 2px 2px; }
     .star-badge { width: 30px; height: 30px; background: radial-gradient(circle at 35% 30%, #FFF176, #FFB300); border: 2px solid #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; color: #5D2E00; margin-right: 6px; }
     .xp-wrap { width: 70px; height: 14px; background: #1E293B; border-radius: 8px; overflow: hidden; position: relative; border: 1px solid #64748B; }
     #xp-fill { width: 5%; height: 100%; background: linear-gradient(90deg, #4ADE80, #22C55E); transition: width 0.25s; }
     #xp-text { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 900; color: #fff; }
 
     .currency-group { display: flex; gap: 4px; }
-    .pill { display: flex; align-items: center; gap: 4px; background: rgba(15,28,52,0.82); border: 1.8px solid #fff; border-radius: 15px; padding: 3px 6px; color: #fff; font-weight: 900; font-size: 11.5px; }
+    .pill { display: flex; align-items: center; gap: 4px; background: rgba(15,28,52,0.85); border: 1.8px solid #fff; border-radius: 15px; padding: 3px 7px; color: #fff; font-weight: 900; font-size: 11.5px; }
     .icon-cash { width: 16px; height: 12px; background: #4CD964; border: 1px solid #fff; border-radius: 2px; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; color: #064E1B; }
     .icon-gem { width: 12px; height: 12px; background: linear-gradient(135deg, #F472B6, #A855F7); transform: rotate(45deg); border: 1px solid #fff; border-radius: 2px; }
     .icon-token { width: 14px; height: 14px; background: linear-gradient(180deg, #FDE047, #EAB308); border: 1px solid #fff; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 8px; color: #713F12; }
@@ -38,7 +38,7 @@
     .hud-icon-btn span { font-size: 17px; line-height: 1.05; }
     .badge-alert { position: absolute; top: -5px; right: -5px; width: 16px; height: 16px; background: #EF4444; border: 1.5px solid #fff; border-radius: 50%; font-size: 10px; display: flex; align-items: center; justify-content: center; }
 
-    #guide-toast { position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%); background: rgba(15,23,42,0.85); border: 1.5px solid rgba(255,255,255,0.65); border-radius: 18px; padding: 5px 14px; color: #fff; font-size: 12px; font-weight: 800; pointer-events: none; z-index: 12; white-space: nowrap; }
+    #guide-toast { position: fixed; bottom: 68px; left: 50%; transform: translateX(-50%); background: rgba(15,23,42,0.88); border: 1.5px solid rgba(255,255,255,0.7); border-radius: 18px; padding: 5px 14px; color: #fff; font-size: 11.5px; font-weight: 800; pointer-events: none; z-index: 12; white-space: nowrap; }
 
     #bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 58px; background: linear-gradient(180deg, #F8FAFC, #E2E8F0); border-top: 2.5px solid #CBD5E1; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; z-index: 15; }
     .nav-slot { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; border-right: 1px solid #CBD5E1; color: #64748B; font-size: 9.5px; font-weight: 900; cursor: pointer; }
@@ -49,15 +49,31 @@
     #joy-base { position: fixed; width: 104px; height: 104px; border-radius: 50%; background: rgba(255,255,255,0.25); border: 3px solid rgba(255,255,255,0.75); transform: translate(-50%, -50%); display: none; pointer-events: none; z-index: 8; }
     #joy-knob { position: absolute; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fff, #dbeafe); border: 2.5px solid #2563EB; top: 50%; left: 50%; transform: translate(-50%, -50%); }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(10,18,36,0.68); display: none; align-items: center; justify-content: center; z-index: 40; padding: 14px; }
-    .pr-modal { width: 100%; max-width: 340px; background: #F8FAFC; border-radius: 24px; border: 4px solid #3B82F6; overflow: hidden; }
-    .pr-modal-header { background: linear-gradient(180deg, #3B82F6, #1D4ED8); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 16px; }
+    /* Pizza Ready Style Visual Cards Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(10,18,36,0.72); display: none; align-items: center; justify-content: center; z-index: 40; padding: 12px; }
+    .pr-modal { width: 100%; max-width: 350px; background: #EFF6FF; border-radius: 26px; border: 4px solid #2563EB; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,0.45); }
+    .pr-modal-header { background: linear-gradient(180deg, #3B82F6, #1D4ED8); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 17px; }
     .close-x { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; background: #EF4444; color: #fff; font-weight: 900; cursor: pointer; }
-    .pr-modal-body { padding: 14px; max-height: 70vh; overflow-y: auto; }
-    .upgrade-row { background: #fff; border: 2px solid #E2E8F0; border-radius: 14px; padding: 10px 12px; margin-bottom: 9px; display: flex; justify-content: space-between; align-items: center; }
-    .upgrade-info h4 { font-size: 13.5px; color: #1E293B; font-weight: 900; }
-    .upgrade-info p { font-size: 11px; color: #64748B; font-weight: 700; }
-    .act-btn { border: none; border-radius: 12px; padding: 8px 12px; font-weight: 900; font-size: 12px; color: #fff; cursor: pointer; }
+    .pr-modal-body { padding: 12px; max-height: 72vh; overflow-y: auto; }
+
+    .pr-card {
+      background: #fff; border: 2.5px solid #CBD5E1; border-radius: 18px;
+      padding: 10px; margin-bottom: 10px; display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 3px 0 #CBD5E1;
+    }
+    .pr-avatar {
+      width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(180deg, #DBEAFE, #93C5FD);
+      border: 2px solid #3B82F6; display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0;
+    }
+    .pr-card-mid { flex: 1; }
+    .pr-card-mid h4 { font-size: 14px; font-weight: 900; color: #1E293B; }
+    .pr-card-mid p { font-size: 11px; font-weight: 700; color: #64748B; margin-top: 2px; }
+    .lv-pips { display: flex; gap: 3px; margin-top: 5px; }
+    .pip { width: 16px; height: 6px; border-radius: 3px; background: #E2E8F0; }
+    .pip.on { background: #22C55E; }
+    .pr-card-btns { display: flex; flex-direction: column; gap: 5px; }
+
+    .act-btn { border: none; border-radius: 11px; padding: 7px 11px; font-weight: 900; font-size: 11.5px; color: #fff; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,0.2); white-space: nowrap; }
     .btn-green { background: #16A34A; } .btn-blue { background: #2563EB; } .btn-orange { background: #F59E0B; color: #451A03; } .btn-red { background: #EF4444; }
     .lang-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .lang-opt { padding: 9px; border-radius: 12px; border: 2px solid #CBD5E1; background: #fff; font-weight: 800; font-size: 12.5px; color: #1E293B; cursor: pointer; }
@@ -65,16 +81,9 @@
     .city-card { background: #fff; border: 2px solid #CBD5E1; border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
     .city-card.current { border-color: #F59E0B; background: #FEF9C3; }
 
-    #loader { position: fixed; inset: 0; background: linear-gradient(180deg, #3B82F6, #1D4ED8); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; z-index: 50; padding: 20px; text-align: center; transition: opacity 0.3s; }
-    #loader h1 { font-size: 25px; font-weight: 900; margin-bottom: 8px; }
-    #load-status { font-size: 13px; font-weight: 700; opacity: 0.95; max-width: 320px; }
+    #loader { position: fixed; inset: 0; background: linear-gradient(180deg, #3B82F6, #1D4ED8); display: flex; flex-direction: column; align-items: center; justify-content: center; color: #fff; z-index: 50; text-align: center; transition: opacity 0.25s; }
+    #loader h1 { font-size: 25px; font-weight: 900; margin-bottom: 6px; }
   </style>
-  <script>
-    window.addEventListener('error', function(e) {
-      var st = document.getElementById('load-status');
-      if (st) st.textContent = 'Error: ' + (e.message || 'Script failed');
-    });
-  </script>
   <script type="importmap">
   {
     "imports": {
@@ -87,7 +96,7 @@
 <body>
   <div id="loader">
     <h1>☕ CHAI-SAMOSA READY!</h1>
-    <p id="load-status">Starting 3D Engine...</p>
+    <p id="load-status">Loading 3D Tapri...</p>
   </div>
 
   <div id="top-header">
@@ -113,7 +122,7 @@
     <button class="hud-icon-btn btn-diary" id="diary-btn"><span>📋</span><b data-i18n="diary">DIARY</b><div class="badge-alert">1</div></button>
   </div>
 
-  <div id="guide-toast">Walk onto the Green Pad to Open Gate</div>
+  <div id="guide-toast">Step on the Green Pad to Open Gate</div>
 
   <div id="bottom-nav">
     <div class="nav-slot" id="nav-hr"><span>👔</span>HR</div>
@@ -134,6 +143,6 @@
   <div id="joy-base"><div id="joy-knob"></div></div>
   <canvas id="game-canvas"></canvas>
 
-  <script type="module" src="./game.js?v=4"></script>
+  <script type="module" src="./game.js?v=5"></script>
 </body>
 </html>
